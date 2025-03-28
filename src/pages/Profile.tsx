@@ -25,6 +25,14 @@ import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { 
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow 
+} from "@/components/ui/table";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, CreditCard, User as UserIcon, BarChart3 } from "lucide-react";
@@ -85,16 +93,18 @@ const Profile = () => {
       return data;
     },
     enabled: !!session?.user?.id,
-    onSuccess: (data) => {
-      if (data) {
-        form.reset({
-          fullName: data.full_name || "",
-          subscriptionTier: data.subscription_tier as "free" | "pro" | "enterprise",
-        });
-        setIsLoading(false);
-      }
-    },
   });
+
+  // Set form data after we get user data
+  useEffect(() => {
+    if (userData && !isLoadingUserData) {
+      form.reset({
+        fullName: userData.full_name || "",
+        subscriptionTier: userData.subscription_tier as "free" | "pro" | "enterprise",
+      });
+      setIsLoading(false);
+    }
+  }, [userData, isLoadingUserData]);
 
   const { data: subscriptionTiers } = useQuery({
     queryKey: ["subscription-tiers"],
