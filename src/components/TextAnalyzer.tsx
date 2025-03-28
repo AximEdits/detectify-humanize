@@ -23,7 +23,7 @@ import {
   AlertTriangle,
   CheckCircle2
 } from "lucide-react";
-import { analyzeText, humanizeText, getParagraphsWithScores } from '@/utils/textAnalysis';
+import { analyzeText, humanizeText, getParagraphsWithScores, HumanizationOptions } from '@/utils/textAnalysis';
 import { TextDisplay } from '@/components/TextDisplay';
 import { ReadabilityMetrics } from '@/components/ReadabilityMetrics';
 import { StyleAnalysis } from '@/components/StyleAnalysis';
@@ -38,7 +38,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 const TextAnalyzer = () => {
   const [inputText, setInputText] = useState('');
   const [isAnalyzing, setIsAnalyzing] = useState(false);
-  const [humanizationStyle, setHumanizationStyle] = useState('casual');
+  const [humanizationStyle, setHumanizationStyle] = useState<HumanizationOptions['style']>('casual');
   const [humanizationIntensity, setHumanizationIntensity] = useState(50);
   const [isHumanizing, setIsHumanizing] = useState(false);
   const [preserveVoice, setPreserveVoice] = useState(true);
@@ -137,7 +137,7 @@ const TextAnalyzer = () => {
     setIsHumanizing(true);
     
     try {
-      const options = {
+      const options: Partial<HumanizationOptions> = {
         style: humanizationStyle,
         intensity: humanizationIntensity,
         preserveVoice,

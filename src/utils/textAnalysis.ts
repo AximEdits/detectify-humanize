@@ -43,8 +43,8 @@ const calculatePerplexityAndBurstiness = (text: string): { perplexity: number, b
   const sentenceLengths = sentences.map(s => s.trim().split(/\s+/).length);
   
   // Calculate variance in sentence length (burstiness measure)
-  const avgLength = sentenceLengths.reduce((sum, len) => sum + len, 0) / sentenceLengths.length;
-  const variance = sentenceLengths.reduce((sum, len) => sum + Math.pow(len - avgLength, 2), 0) / sentenceLengths.length;
+  const avgLength = sentenceLengths.reduce((sum, len) => sum + len, 0) / Math.max(1, sentenceLengths.length);
+  const variance = sentenceLengths.reduce((sum, len) => sum + Math.pow(len - avgLength, 2), 0) / Math.max(1, sentenceLengths.length);
   
   // Normalize to 0-1 range
   const normalizedVariance = Math.min(1, variance / 15); // Assuming variance > 15 is highly bursty
@@ -59,7 +59,7 @@ const calculatePerplexityAndBurstiness = (text: string): { perplexity: number, b
   }
   
   const uniquePairs = new Set(wordPairs);
-  const repetitionRatio = uniquePairs.size / (wordPairs.length || 1); // Avoid division by zero
+  const repetitionRatio = uniquePairs.size / Math.max(1, wordPairs.length); // Avoid division by zero
   
   // Convert to perplexity-like measure (higher is less predictable, more human)
   const simulatedPerplexity = repetitionRatio * 100;
@@ -150,7 +150,7 @@ const identifyAIModel = (text: string, aiProbability: number): { model: string, 
 };
 
 // Enhanced humanization styles and strategies
-interface HumanizationOptions {
+export interface HumanizationOptions {
   style: 'casual' | 'professional' | 'academic' | 'creative';
   intensity: number; // 0-100
   preserveVoice: boolean;
