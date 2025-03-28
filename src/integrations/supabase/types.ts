@@ -43,6 +43,8 @@ export type Database = {
       }
       documents: {
         Row: {
+          ai_score: number | null
+          character_count: number | null
           content: string
           created_at: string
           folder_id: string | null
@@ -53,6 +55,8 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          ai_score?: number | null
+          character_count?: number | null
           content: string
           created_at?: string
           folder_id?: string | null
@@ -63,6 +67,8 @@ export type Database = {
           user_id: string
         }
         Update: {
+          ai_score?: number | null
+          character_count?: number | null
           content?: string
           created_at?: string
           folder_id?: string | null
@@ -150,6 +156,120 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      payment_methods: {
+        Row: {
+          created_at: string | null
+          expiry_date: string
+          id: string
+          is_default: boolean | null
+          last_four: string
+          provider: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          expiry_date: string
+          id?: string
+          is_default?: boolean | null
+          last_four: string
+          provider: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          expiry_date?: string
+          id?: string
+          is_default?: boolean | null
+          last_four?: string
+          provider?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      subscription_history: {
+        Row: {
+          change_date: string | null
+          id: string
+          new_tier: string
+          previous_tier: string | null
+          user_id: string
+        }
+        Insert: {
+          change_date?: string | null
+          id?: string
+          new_tier: string
+          previous_tier?: string | null
+          user_id: string
+        }
+        Update: {
+          change_date?: string | null
+          id?: string
+          new_tier?: string
+          previous_tier?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      subscription_limits: {
+        Row: {
+          created_at: string | null
+          description: string
+          features: Json
+          id: string
+          is_recommended: boolean | null
+          max_characters_per_document: number | null
+          max_documents: number | null
+          price_monthly: number
+          tier: string
+        }
+        Insert: {
+          created_at?: string | null
+          description: string
+          features: Json
+          id?: string
+          is_recommended?: boolean | null
+          max_characters_per_document?: number | null
+          max_documents?: number | null
+          price_monthly: number
+          tier: string
+        }
+        Update: {
+          created_at?: string | null
+          description?: string
+          features?: Json
+          id?: string
+          is_recommended?: boolean | null
+          max_characters_per_document?: number | null
+          max_documents?: number | null
+          price_monthly?: number
+          tier?: string
+        }
+        Relationships: []
+      }
+      user_activity: {
+        Row: {
+          activity_data: Json | null
+          activity_type: string
+          created_at: string | null
+          id: string
+          user_id: string
+        }
+        Insert: {
+          activity_data?: Json | null
+          activity_type: string
+          created_at?: string | null
+          id?: string
+          user_id: string
+        }
+        Update: {
+          activity_data?: Json | null
+          activity_type?: string
+          created_at?: string | null
+          id?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       users: {
         Row: {

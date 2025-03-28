@@ -29,9 +29,16 @@ interface Document {
   humanized_content: string | null;
   folder_id: string | null;
   ai_score: number;
+  character_count: number | null;
   folders?: {
     name: string;
   };
+}
+
+interface SubscriptionTier {
+  tier: string;
+  max_documents: number | null;
+  max_characters_per_document: number | null;
 }
 
 const DocumentList: React.FC<DocumentListProps> = ({ userId }) => {
@@ -52,6 +59,32 @@ const DocumentList: React.FC<DocumentListProps> = ({ userId }) => {
         .order('created_at', { ascending: false });
       if (error) throw error;
       return data as Document[];
+    },
+    enabled: !!userId
+  });
+
+  const { data: subscriptionLimits } = useQuery({
+    queryKey: ['subscription-limits', userId],
+    queryFn: async () => {
+      // First get user's subscription tier
+      const { data: userData, error: userError } = await supabase
+        .from('users')
+        .select('subscription_tier')
+        .eq('id', userId)
+        .single();
+      
+      if (userError) throw userError;
+      
+      // Then get the limits for that tier
+      const { data: limits, error: limitsError } = await supabase
+        .from('subscription_limits')
+        .select('tier, max_documents, max_characters_per_document')
+        .eq('tier', userData.subscription_tier)
+        .single();
+      
+      if (limitsError) throw limitsError;
+      
+      return limits as SubscriptionTier;
     },
     enabled: !!userId
   });
@@ -89,10 +122,39 @@ const DocumentList: React.FC<DocumentListProps> = ({ userId }) => {
     }
   };
 
+  const isDocumentLimitReached = () => {
+    if (!documents || !subscriptionLimits) return false;
+    if (subscriptionLimits.max_documents === null) return false;
+    return documents.length >= subscriptionLimits.max_documents;
+  };
+
   if (!userId) return null;
 
   return (
     <div className="border rounded-lg">
+      {subscriptionLimits && (
+        <div className="p-4 border-b">
+          <div className="flex justify-between items-center">
+            <div>
+              <h3 className="font-medium">
+                Documents: {documents?.length || 0} / {subscriptionLimits.max_documents === null || subscriptionLimits.max_documents >= 9999999 ? "Unlimited" : subscriptionLimits.max_documents}
+              </h3>
+              <p className="text-sm text-muted-foreground">
+                Character limit per document: {subscriptionLimits.max_characters_per_document === null || subscriptionLimits.max_characters_per_document >= 9999999 ? "Unlimited" : subscriptionLimits.max_characters_per_document.toLocaleString()}
+              </p>
+            </div>
+            {isDocumentLimitReached() && (
+              <Button 
+                variant="outline"
+                className="text-sm" 
+                onClick={() => window.location.href = '/pricing'}
+              >
+                Upgrade plan
+              </Button>
+            )}
+          </div>
+        </div>
+      )}
       <Table>
         <TableHeader>
           <TableRow>

@@ -21,14 +21,19 @@ const Header = () => {
         </div>
         
         <nav className="hidden md:flex items-center space-x-8">
+          {user && (
+            <Link to="/documents" className="text-authormark-gray-700 hover:text-authormark-blue-700 transition-colors">
+              Documents
+            </Link>
+          )}
+          <Link to="/pricing" className="text-authormark-gray-700 hover:text-authormark-blue-700 transition-colors">
+            Pricing
+          </Link>
           <a href="#features" className="text-authormark-gray-700 hover:text-authormark-blue-700 transition-colors">
             Features
           </a>
           <a href="#how-it-works" className="text-authormark-gray-700 hover:text-authormark-blue-700 transition-colors">
             How it Works
-          </a>
-          <a href="#pricing" className="text-authormark-gray-700 hover:text-authormark-blue-700 transition-colors">
-            Pricing
           </a>
         </nav>
         
