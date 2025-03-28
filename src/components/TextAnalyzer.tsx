@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -23,6 +22,10 @@ import { analyzeText, humanizeText } from '@/utils/textAnalysis';
 import { TextDisplay } from '@/components/TextDisplay';
 import { ReadabilityMetrics } from '@/components/ReadabilityMetrics';
 import { StyleAnalysis } from '@/components/StyleAnalysis';
+import { useAuth } from '@/hooks/useAuth';
+import { useQueryClient } from 'react-query';
+import { useMutation, useToast } from 'react-query';
+import { supabase } from '@/lib/supabase';
 
 const TextAnalyzer = () => {
   const [inputText, setInputText] = useState('');
@@ -45,6 +48,42 @@ const TextAnalyzer = () => {
       wordDiversity: number;
     };
   }>(null);
+
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+
+  const saveDocument = useMutation({
+    mutationFn: async () => {
+      if (!user?.id || !inputText || !analysisResults) return;
+      
+      const { error } = await supabase
+        .from('documents')
+        .insert([{
+          title: inputText.substring(0, 50) + '...',
+          content: inputText,
+          user_id: user.id,
+          humanized_content: analysisResults.humanizedText,
+          ai_score: analysisResults.aiProbability
+        }]);
+      
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['documents'] });
+      toast({
+        title: "Document saved",
+        description: "Your document has been saved successfully."
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to save document. Please try again.",
+        variant: "destructive"
+      });
+    }
+  });
 
   const handleAnalyzeClick = async () => {
     if (!inputText.trim()) return;
@@ -128,7 +167,16 @@ const TextAnalyzer = () => {
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
             />
-            <div className="flex justify-end">
+            <div className="flex justify-end gap-2">
+              {user && analysisResults && (
+                <Button
+                  onClick={() => saveDocument.mutate()}
+                  variant="outline"
+                  className="mr-2"
+                >
+                  Save Document
+                </Button>
+              )}
               <Button 
                 onClick={handleAnalyzeClick} 
                 disabled={!inputText.trim() || isAnalyzing}

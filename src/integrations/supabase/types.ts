@@ -45,6 +45,7 @@ export type Database = {
         Row: {
           content: string
           created_at: string
+          folder_id: string | null
           humanized_content: string | null
           id: string
           title: string
@@ -54,6 +55,7 @@ export type Database = {
         Insert: {
           content: string
           created_at?: string
+          folder_id?: string | null
           humanized_content?: string | null
           id?: string
           title: string
@@ -63,6 +65,7 @@ export type Database = {
         Update: {
           content?: string
           created_at?: string
+          folder_id?: string | null
           humanized_content?: string | null
           id?: string
           title?: string
@@ -71,6 +74,13 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "documents_folder_id_fkey"
+            columns: ["folder_id"]
+            isOneToOne: false
+            referencedRelation: "folders"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "documents_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
@@ -78,6 +88,30 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      folders: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       humanization_history: {
         Row: {
