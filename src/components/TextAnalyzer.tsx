@@ -22,10 +22,11 @@ import { analyzeText, humanizeText } from '@/utils/textAnalysis';
 import { TextDisplay } from '@/components/TextDisplay';
 import { ReadabilityMetrics } from '@/components/ReadabilityMetrics';
 import { StyleAnalysis } from '@/components/StyleAnalysis';
-import { useAuth } from '@/hooks/useAuth';
-import { useQueryClient } from 'react-query';
-import { useMutation, useToast } from 'react-query';
-import { supabase } from '@/lib/supabase';
+import { useAuth } from '@/contexts/AuthContext';
+import { useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { useToast } from '@/hooks/use-toast';
 
 const TextAnalyzer = () => {
   const [inputText, setInputText] = useState('');

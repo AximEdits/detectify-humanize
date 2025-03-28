@@ -19,6 +19,21 @@ interface DocumentListProps {
   userId?: string;
 }
 
+interface Document {
+  id: string;
+  title: string;
+  content: string;
+  user_id: string;
+  created_at: string;
+  updated_at: string;
+  humanized_content: string | null;
+  folder_id: string | null;
+  ai_score: number;
+  folders?: {
+    name: string;
+  };
+}
+
 const DocumentList: React.FC<DocumentListProps> = ({ userId }) => {
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -36,7 +51,7 @@ const DocumentList: React.FC<DocumentListProps> = ({ userId }) => {
         `)
         .order('created_at', { ascending: false });
       if (error) throw error;
-      return data;
+      return data as Document[];
     },
     enabled: !!userId
   });
