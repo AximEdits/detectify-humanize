@@ -457,7 +457,7 @@ const TextAnalyzer = () => {
                           <label className="text-sm font-medium">Humanization Style</label>
                           <Select
                             value={humanizationStyle}
-                            onValueChange={setHumanizationStyle}
+                            onValueChange={(value: HumanizationOptions['style']) => setHumanizationStyle(value)}
                           >
                             <SelectTrigger>
                               <SelectValue placeholder="Select style" />

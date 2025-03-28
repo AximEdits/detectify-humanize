@@ -78,22 +78,22 @@ const extractStylometricFeatures = (text: string) => {
   // Function words frequency (articles, prepositions, etc.)
   const functionWords = ['the', 'a', 'an', 'in', 'on', 'at', 'to', 'for', 'with', 'by', 'and', 'or', 'but'];
   const functionWordCount = words.filter(word => functionWords.includes(word)).length;
-  const functionWordRatio = functionWordCount / (words.length || 1); // Avoid division by zero
+  const functionWordRatio = functionWordCount / Math.max(1, words.length); // Avoid division by zero
   
   // Average word length
   const totalCharacters = words.reduce((sum, word) => sum + word.length, 0);
-  const avgWordLength = totalCharacters / (words.length || 1); // Avoid division by zero
+  const avgWordLength = totalCharacters / Math.max(1, words.length); // Avoid division by zero
   
   // Lexical diversity
   const uniqueWords = new Set(words);
-  const lexicalDiversity = uniqueWords.size / (words.length || 1); // Avoid division by zero
+  const lexicalDiversity = uniqueWords.size / Math.max(1, words.length); // Avoid division by zero
   
   // Punctuation frequency
   const punctuationMarks = text.match(/[.,;:!?()[\]{}""''`"]/g) || [];
-  const punctuationRatio = punctuationMarks.length / (text.length || 1); // Avoid division by zero
+  const punctuationRatio = punctuationMarks.length / Math.max(1, text.length); // Avoid division by zero
   
   // Sentence complexity (average words per sentence)
-  const avgWordsPerSentence = words.length / (sentences.length || 1); // Avoid division by zero
+  const avgWordsPerSentence = words.length / Math.max(1, sentences.length); // Avoid division by zero
   
   return {
     functionWordRatio,
