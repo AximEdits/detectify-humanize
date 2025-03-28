@@ -737,3 +737,194 @@ const applyAcademicStyle = (text: string, intensity: number, preserveVoice: bool
     if (insertPoint > 2) {
       const phrases = [
         "This analysis contributes to the existing literature by addressing a notable gap. ",
+        "The findings herein suggest several theoretical implications. ",
+        "Upon careful examination of the evidence, one may conclude that. ",
+        "Drawing from established methodological frameworks, this approach. ",
+        "In accordance with prior scholarly work in this domain. "
+      ];
+      
+      const phrase = phrases[Math.floor(Math.random() * phrases.length)];
+      humanized = humanized.slice(0, insertPoint) + phrase + humanized.slice(insertPoint);
+    }
+  }
+  
+  // Add academic transition phrases for structure and flow
+  if (changeIntensity > 0.4) {
+    const sentences = humanized.match(/[^.!?]+[.!?]+/g) || [];
+    if (sentences.length > 3) {
+      // Select a few sentences to add transitions
+      const numToAdd = Math.min(3, Math.floor(sentences.length * changeIntensity * 0.3));
+      const positions = new Set<number>();
+      
+      // Choose positions, avoiding first and last sentence
+      while (positions.size < numToAdd) {
+        const pos = Math.floor(Math.random() * (sentences.length - 2)) + 1;
+        positions.add(pos);
+      }
+      
+      const transitions = [
+        "Furthermore, ", "Additionally, ", "Moreover, ", "Notably, ",
+        "Subsequently, ", "Consequently, ", "Evidently, ", "Therefore, ",
+        "As a corollary, ", "In this context, ", "With respect to this matter, "
+      ];
+      
+      // Add transitions
+      sentences.forEach((sentence, index) => {
+        if (positions.has(index)) {
+          const transition = transitions[Math.floor(Math.random() * transitions.length)];
+          sentences[index] = transition + sentence.charAt(0).toLowerCase() + sentence.slice(1);
+        }
+      });
+      
+      humanized = sentences.join(' ');
+    }
+  }
+  
+  return humanized;
+};
+
+// Create a function for the creative style
+const applyCreativeStyle = (text: string, intensity: number, preserveVoice: boolean): string => {
+  let humanized = text;
+  
+  // The higher the intensity, the more changes we make
+  const changeIntensity = intensity / 100;
+  
+  // Word substitutions
+  if (changeIntensity > 0.3) {
+    // Creative word substitutions
+    const creativeSubstitutions: Record<string, string[]> = {
+      'see': ['glimpse', 'perceive', 'witness', 'observe'],
+      'big': ['enormous', 'vast', 'colossal', 'towering'],
+      'small': ['tiny', 'minuscule', 'diminutive', 'microscopic'],
+      'happy': ['elated', 'jubilant', 'ecstatic', 'overjoyed'],
+      'sad': ['melancholy', 'despondent', 'crestfallen', 'forlorn'],
+      'walk': ['stroll', 'saunter', 'meander', 'amble'],
+      'run': ['dash', 'sprint', 'bolt', 'race'],
+      'say': ['whisper', 'exclaim', 'declare', 'proclaim'],
+      'good': ['magnificent', 'splendid', 'marvelous', 'wonderful'],
+      'bad': ['dreadful', 'atrocious', 'abysmal', 'appalling']
+    };
+    
+    // Apply substitutions with randomness
+    for (const [original, replacements] of Object.entries(creativeSubstitutions)) {
+      const regex = new RegExp(`\\b${original}\\b`, 'gi');
+      humanized = humanized.replace(regex, match => {
+        if (Math.random() < changeIntensity) {
+          const replacement = replacements[Math.floor(Math.random() * replacements.length)];
+          // Preserve case
+          if (match === match.toUpperCase()) return replacement.toUpperCase();
+          if (match[0] === match[0].toUpperCase()) return replacement.charAt(0).toUpperCase() + replacement.slice(1);
+          return replacement;
+        }
+        return match;
+      });
+    }
+  }
+  
+  // Add vivid descriptions
+  if (Math.random() < changeIntensity && humanized.length > 100) {
+    const midPoint = Math.floor(humanized.length / 2);
+    const insertPoint = humanized.indexOf('. ', midPoint) + 2;
+    
+    if (insertPoint > 2) {
+      const descriptions = [
+        "The colors of imagination paint this scenario vividly. ",
+        "Like a tapestry of thoughts woven together, this idea unfolds. ",
+        "Picture this scene in your mind's eye. ",
+        "In a world where possibilities are endless, this stands out. ",
+        "Imagine the potential that lies beneath the surface here. "
+      ];
+      
+      const description = descriptions[Math.floor(Math.random() * descriptions.length)];
+      humanized = humanized.slice(0, insertPoint) + description + humanized.slice(insertPoint);
+    }
+  }
+  
+  // Add metaphors and similes
+  if (changeIntensity > 0.5) {
+    const sentences = humanized.match(/[^.!?]+[.!?]+/g) || [];
+    if (sentences.length > 3) {
+      // Select one sentence to add a metaphor to
+      const index = Math.floor(Math.random() * (sentences.length - 1)) + 1;
+      
+      const metaphors = [
+        " It's like trying to catch lightning in a bottle. ",
+        " This idea shines like a diamond in the rough. ",
+        " Much like a river carving its path, this concept evolves naturally. ",
+        " Similar to a butterfly emerging from its cocoon, this transformation is remarkable. ",
+        " This process unfolds like the petals of a flower greeting the morning sun. "
+      ];
+      
+      const metaphor = metaphors[Math.floor(Math.random() * metaphors.length)];
+      sentences[index] = sentences[index].trim() + metaphor;
+      
+      humanized = sentences.join(' ');
+    }
+  }
+  
+  return humanized;
+};
+
+// Helper function for creating a simple humanized version (for demo purposes)
+const createHumanizedVersion = (text: string): string => {
+  // This is just a placeholder function that would normally be implemented
+  // with a more sophisticated algorithm or AI model
+  
+  // For demo purposes, we'll just make some simple transformations
+  let humanized = text;
+  
+  // Break up repetitive structures
+  humanized = humanized.replace(/\b(Additionally|Furthermore|Moreover)\b,?/g, match => {
+    const replacements = ['Also', 'Besides', 'Plus', 'What\'s more', 'On top of that'];
+    return replacements[Math.floor(Math.random() * replacements.length)];
+  });
+  
+  // Add some filler words 
+  if (humanized.length > 200) {
+    const words = humanized.split(' ');
+    const positions = [
+      Math.floor(words.length * 0.25),
+      Math.floor(words.length * 0.75)
+    ];
+    
+    const fillers = [
+      'actually', 'basically', 'honestly', 'literally', 'you know', 'like', 'I mean'
+    ];
+    
+    positions.forEach(pos => {
+      if (pos > 0 && pos < words.length) {
+        words[pos] = fillers[Math.floor(Math.random() * fillers.length)] + ' ' + words[pos];
+      }
+    });
+    
+    humanized = words.join(' ');
+  }
+  
+  // Add a personal touch
+  if (humanized.length > 100) {
+    const personalComments = [
+      "I've been thinking about this a lot lately. ",
+      "From my perspective, this is crucial. ",
+      "I'm not entirely sure about this, but ",
+      "Take this with a grain of salt, but ",
+      "Based on my experience, "
+    ];
+    
+    const comment = personalComments[Math.floor(Math.random() * personalComments.length)];
+    
+    // Add to beginning or middle
+    if (Math.random() > 0.5) {
+      humanized = comment + humanized;
+    } else {
+      const midPoint = Math.floor(humanized.length / 2);
+      const insertPoint = humanized.indexOf('. ', midPoint) + 2;
+      
+      if (insertPoint > 2) {
+        humanized = humanized.slice(0, insertPoint) + comment + humanized.slice(insertPoint);
+      }
+    }
+  }
+  
+  return humanized;
+};
