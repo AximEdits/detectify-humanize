@@ -1,3 +1,4 @@
+
 import type { Config } from "tailwindcss";
 
 export default {
@@ -61,7 +62,34 @@ export default {
 					'accent-foreground': 'hsl(var(--sidebar-accent-foreground))',
 					border: 'hsl(var(--sidebar-border))',
 					ring: 'hsl(var(--sidebar-ring))'
-				}
+				},
+				authormark: {
+          blue: {
+            DEFAULT: '#1E40AF',
+            50: '#EBF2FF',
+            100: '#D6E4FF',
+            200: '#ADC8FF',
+            300: '#84A9FF',
+            400: '#5B8DEF',
+            500: '#3B82F6',
+            600: '#1E64D0',
+            700: '#1E40AF',
+            800: '#1E3A8A',
+            900: '#172554',
+          },
+          gray: {
+            50: '#F9FAFB',
+            100: '#F3F4F6',
+            200: '#E5E7EB',
+            300: '#D1D5DB',
+            400: '#9CA3AF',
+            500: '#6B7280',
+            600: '#4B5563',
+            700: '#374151',
+            800: '#1F2937',
+            900: '#111827',
+          }
+        }
 			},
 			borderRadius: {
 				lg: 'var(--radius)',
@@ -84,11 +112,22 @@ export default {
 					to: {
 						height: '0'
 					}
-				}
+				},
+        'gradient-x': {
+          '0%, 100%': {
+            'background-size': '200% 200%',
+            'background-position': 'left center'
+          },
+          '50%': {
+            'background-size': '200% 200%',
+            'background-position': 'right center'
+          }
+        }
 			},
 			animation: {
 				'accordion-down': 'accordion-down 0.2s ease-out',
-				'accordion-up': 'accordion-up 0.2s ease-out'
+				'accordion-up': 'accordion-up 0.2s ease-out',
+        'gradient-x': 'gradient-x 5s ease infinite'
 			}
 		}
 	},
