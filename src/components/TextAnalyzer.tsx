@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -37,6 +36,7 @@ import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 
 const TextAnalyzer = () => {
+  
   const [inputText, setInputText] = useState('');
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [humanizationStyle, setHumanizationStyle] = useState<HumanizationOptions['style']>('casual');
@@ -74,6 +74,8 @@ const TextAnalyzer = () => {
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
+  
+
   const saveDocument = useMutation({
     mutationFn: async () => {
       if (!user?.id || !inputText || !analysisResults) return;
@@ -106,6 +108,8 @@ const TextAnalyzer = () => {
       });
     }
   });
+
+  
 
   const handleAnalyzeClick = async () => {
     if (!inputText.trim()) return;
@@ -274,6 +278,8 @@ const TextAnalyzer = () => {
       </div>
     );
   };
+
+  
 
   return (
     <section className="w-full py-12 md:py-24 lg:py-32 bg-gradient-to-b from-white to-blue-50">
