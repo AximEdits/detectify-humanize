@@ -9,7 +9,141 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
-      [_ in never]: never
+      analysis_results: {
+        Row: {
+          ai_score: number
+          analysis_breakdown: Json
+          created_at: string
+          document_id: string
+          id: string
+        }
+        Insert: {
+          ai_score: number
+          analysis_breakdown: Json
+          created_at?: string
+          document_id: string
+          id?: string
+        }
+        Update: {
+          ai_score?: number
+          analysis_breakdown?: Json
+          created_at?: string
+          document_id?: string
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "analysis_results_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "documents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      documents: {
+        Row: {
+          content: string
+          created_at: string
+          humanized_content: string | null
+          id: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          humanized_content?: string | null
+          id?: string
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          humanized_content?: string | null
+          id?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "documents_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      humanization_history: {
+        Row: {
+          created_at: string
+          document_id: string
+          humanization_level: string
+          humanization_style: string
+          humanized_content: string
+          id: string
+          original_content: string
+        }
+        Insert: {
+          created_at?: string
+          document_id: string
+          humanization_level: string
+          humanization_style: string
+          humanized_content: string
+          id?: string
+          original_content: string
+        }
+        Update: {
+          created_at?: string
+          document_id?: string
+          humanization_level?: string
+          humanization_style?: string
+          humanized_content?: string
+          id?: string
+          original_content?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "humanization_history_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "documents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      users: {
+        Row: {
+          api_key: string
+          created_at: string
+          full_name: string | null
+          id: string
+          subscription_tier: string
+          usage_count: number
+        }
+        Insert: {
+          api_key?: string
+          created_at?: string
+          full_name?: string | null
+          id: string
+          subscription_tier?: string
+          usage_count?: number
+        }
+        Update: {
+          api_key?: string
+          created_at?: string
+          full_name?: string | null
+          id?: string
+          subscription_tier?: string
+          usage_count?: number
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
