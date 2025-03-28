@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -17,7 +18,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Info, RotateCw } from "lucide-react";
+import { 
+  Info, 
+  RotateCw, 
+  AlertTriangle,
+  CheckCircle2
+} from "lucide-react";
 import { analyzeText, humanizeText } from '@/utils/textAnalysis';
 import { TextDisplay } from '@/components/TextDisplay';
 import { ReadabilityMetrics } from '@/components/ReadabilityMetrics';
@@ -27,6 +33,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useMutation } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { Badge } from "@/components/ui/badge";
 
 const TextAnalyzer = () => {
   const [inputText, setInputText] = useState('');
@@ -41,13 +48,20 @@ const TextAnalyzer = () => {
       name: string;
       score: number;
       description: string;
+      confidence: number;
+      weight: number;
     }[];
+    modelIdentification?: {
+      model: string;
+      confidence: number;
+    } | null;
     metrics?: {
       wordCount: number;
       sentenceCount: number;
       avgWordLength: number;
       wordDiversity: number;
     };
+    analysisConfidence?: number;
   }>(null);
 
   const { user } = useAuth();
@@ -65,7 +79,8 @@ const TextAnalyzer = () => {
           content: inputText,
           user_id: user.id,
           humanized_content: analysisResults.humanizedText,
-          ai_score: analysisResults.aiProbability
+          ai_score: analysisResults.aiProbability,
+          character_count: inputText.length
         }]);
       
       if (error) throw error;
@@ -92,11 +107,15 @@ const TextAnalyzer = () => {
     setIsAnalyzing(true);
     
     try {
-      // Simulate analysis delay
       const results = await analyzeText(inputText);
       setAnalysisResults(results);
     } catch (error) {
       console.error('Analysis error:', error);
+      toast({
+        title: "Analysis Error",
+        description: "Failed to analyze text. Please try again.",
+        variant: "destructive"
+      });
     } finally {
       setIsAnalyzing(false);
     }
@@ -117,6 +136,11 @@ const TextAnalyzer = () => {
       }
     } catch (error) {
       console.error('Humanization error:', error);
+      toast({
+        title: "Humanization Error",
+        description: "Failed to humanize text. Please try again.",
+        variant: "destructive"
+      });
     } finally {
       setIsHumanizing(false);
     }
@@ -144,6 +168,25 @@ const TextAnalyzer = () => {
     if (score >= 80) return 'This text has a high probability of being AI-generated. Multiple indicators point to non-human authorship.';
     if (score >= 50) return 'This text has some characteristics of AI generation, but also contains human-like elements.';
     return 'This text is likely human-written or has been extensively edited by a human.';
+  };
+
+  const renderConfidenceBadge = (confidence: number) => {
+    let color = 'bg-yellow-100 text-yellow-800';
+    let label = 'Medium';
+    
+    if (confidence >= 85) {
+      color = 'bg-green-100 text-green-800';
+      label = 'High';
+    } else if (confidence < 70) {
+      color = 'bg-red-100 text-red-800';
+      label = 'Low';
+    }
+    
+    return (
+      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${color}`}>
+        {label} confidence ({Math.round(confidence)}%)
+      </span>
+    );
   };
 
   return (
@@ -232,6 +275,17 @@ const TextAnalyzer = () => {
                       {analysisResults.aiProbability}% AI
                     </span>
                   </CardTitle>
+                  {analysisResults.analysisConfidence && (
+                    <div className="mt-2 flex items-center justify-between">
+                      <div className="flex items-center gap-1">
+                        <InfoIcon className="h-4 w-4 text-muted-foreground" />
+                        <span className="text-xs text-muted-foreground">Analysis confidence:</span>
+                      </div>
+                      <div>
+                        {renderConfidenceBadge(analysisResults.analysisConfidence)}
+                      </div>
+                    </div>
+                  )}
                 </CardHeader>
                 <CardContent className="p-6 space-y-6">
                   <div className="space-y-2">
@@ -264,6 +318,20 @@ const TextAnalyzer = () => {
                     />
                   </div>
 
+                  {analysisResults.modelIdentification && (
+                    <div className="p-3 bg-slate-50 rounded-md border border-slate-200">
+                      <div className="flex items-center justify-between">
+                        <div className="font-medium">Detected AI Model:</div>
+                        <Badge variant="outline" className="font-mono">
+                          {analysisResults.modelIdentification.model}
+                        </Badge>
+                      </div>
+                      <div className="text-xs text-muted-foreground mt-1">
+                        Model confidence: {Math.round(analysisResults.modelIdentification.confidence)}%
+                      </div>
+                    </div>
+                  )}
+
                   <Tabs defaultValue="detection" className="w-full">
                     <TabsList className="grid grid-cols-4">
                       <TabsTrigger value="detection">Detection</TabsTrigger>
@@ -277,7 +345,14 @@ const TextAnalyzer = () => {
                         {analysisResults.detectionSignals.map((signal, index) => (
                           <div key={index} className="space-y-1">
                             <div className="flex justify-between text-sm">
-                              <span className="font-medium">{signal.name}</span>
+                              <div className="flex items-center gap-2">
+                                <span className="font-medium">{signal.name}</span>
+                                {signal.confidence && (
+                                  <div className="text-xs text-gray-500">
+                                    {renderConfidenceBadge(signal.confidence * 100)}
+                                  </div>
+                                )}
+                              </div>
                               <span className={getScoreColor(signal.score)}>{signal.score}%</span>
                             </div>
                             <Progress 
@@ -379,6 +454,26 @@ const TextAnalyzer = () => {
         </div>
       </div>
     </section>
+  );
+};
+
+// Helper component for the info icon
+const InfoIcon = ({ className }: { className?: string }) => {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
+      <circle cx="12" cy="12" r="10" />
+      <line x1="12" y1="16" x2="12" y2="12" />
+      <line x1="12" y1="8" x2="12.01" y2="8" />
+    </svg>
   );
 };
 
