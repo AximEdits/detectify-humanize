@@ -1,3 +1,4 @@
+
 // Advanced text analysis utility with multiple detection methods
 // and model-specific fingerprinting
 
@@ -51,7 +52,7 @@ const calculatePerplexityAndBurstiness = (text: string): { perplexity: number, b
   
   // Calculate simulated perplexity (lower means more predictable, typical of AI)
   // In a real implementation, this would use proper language model evaluation
-  const wordPairs = [];
+  const wordPairs: string[] = [];
   const words = text.toLowerCase().match(/\b(\w+)\b/g) || [];
   
   for (let i = 0; i < words.length - 1; i++) {
@@ -59,7 +60,7 @@ const calculatePerplexityAndBurstiness = (text: string): { perplexity: number, b
   }
   
   const uniquePairs = new Set(wordPairs);
-  const repetitionRatio = uniquePairs.size / wordPairs.length;
+  const repetitionRatio = uniquePairs.size / (wordPairs.length || 1); // Avoid division by zero
   
   // Convert to perplexity-like measure (higher is less predictable, more human)
   const simulatedPerplexity = repetitionRatio * 100;
@@ -78,22 +79,22 @@ const extractStylometricFeatures = (text: string) => {
   // Function words frequency (articles, prepositions, etc.)
   const functionWords = ['the', 'a', 'an', 'in', 'on', 'at', 'to', 'for', 'with', 'by', 'and', 'or', 'but'];
   const functionWordCount = words.filter(word => functionWords.includes(word)).length;
-  const functionWordRatio = functionWordCount / words.length;
+  const functionWordRatio = functionWordCount / (words.length || 1); // Avoid division by zero
   
   // Average word length
   const totalCharacters = words.reduce((sum, word) => sum + word.length, 0);
-  const avgWordLength = totalCharacters / words.length;
+  const avgWordLength = totalCharacters / (words.length || 1); // Avoid division by zero
   
   // Lexical diversity
   const uniqueWords = new Set(words);
-  const lexicalDiversity = uniqueWords.size / words.length;
+  const lexicalDiversity = uniqueWords.size / (words.length || 1); // Avoid division by zero
   
   // Punctuation frequency
   const punctuationMarks = text.match(/[.,;:!?()[\]{}""''`"]/g) || [];
-  const punctuationRatio = punctuationMarks.length / text.length;
+  const punctuationRatio = punctuationMarks.length / (text.length || 1); // Avoid division by zero
   
   // Sentence complexity (average words per sentence)
-  const avgWordsPerSentence = words.length / sentences.length;
+  const avgWordsPerSentence = words.length / (sentences.length || 1); // Avoid division by zero
   
   return {
     functionWordRatio,
@@ -161,9 +162,9 @@ export const analyzeText = async (text: string) => {
   // Calculate basic metrics
   const wordCount = text.split(/\s+/).filter(Boolean).length;
   const sentenceCount = text.split(/[.!?]+/).filter(Boolean).length;
-  const avgWordLength = text.length / wordCount;
-  const uniqueWords = new Set(text.toLowerCase().match(/\b(\w+)\b/g)).size;
-  const wordDiversity = uniqueWords / wordCount;
+  const avgWordLength = text.length / (wordCount || 1); // Avoid division by zero
+  const uniqueWords = new Set(text.toLowerCase().match(/\b(\w+)\b/g) || []).size;
+  const wordDiversity = uniqueWords / (wordCount || 1); // Avoid division by zero
   
   // Apply multiple detection methods
   
@@ -177,7 +178,7 @@ export const analyzeText = async (text: string) => {
   const vocabularyRichness = Math.min(100, (stylometrics.lexicalDiversity * 150));
   
   // 4. Structural patterns analysis
-  const avgSentenceLength = wordCount / sentenceCount;
+  const avgSentenceLength = wordCount / (sentenceCount || 1); // Avoid division by zero
   const structuralRegularity = 100 - Math.min(100, Math.abs(avgSentenceLength - 15) * 5);
   
   // Generate detailed detection signals with explanations and confidence
