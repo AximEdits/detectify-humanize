@@ -526,7 +526,10 @@ const applyCasualStyle = (text: string, intensity: number, preserveVoice: boolea
       let lastIndex = 0;
       let result = '';
       
-      while ((match = filler.pattern.exec(humanized)) !== null) {
+      // Create a new instance of RegExp for each iteration
+      const pattern = new RegExp(filler.pattern.source, filler.pattern.flags);
+      
+      while ((match = pattern.exec(humanized)) !== null) {
         // Only replace some instances based on random and intensity
         if (Math.random() < changeIntensity * 0.7) {
           const replacement = filler.replacements[Math.floor(Math.random() * filler.replacements.length)];
