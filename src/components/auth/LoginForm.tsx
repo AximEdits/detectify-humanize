@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -13,7 +12,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { GitHub, Mail } from "lucide-react";
+import { Github, Mail } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 
@@ -170,7 +169,7 @@ export function LoginForm({ onResetPassword }: LoginFormProps) {
           onClick={signInWithGitHub}
           disabled={isLoading}
         >
-          <GitHub className="mr-2 h-4 w-4" />
+          <Github className="mr-2 h-4 w-4" />
           GitHub
         </Button>
       </div>

@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
@@ -73,9 +72,13 @@ const Profile = () => {
         if (error) throw error;
         
         setUserData(data);
+        
+        // Convert subscription_tier to the correct enum type
+        const subscriptionTier = data.subscription_tier as "free" | "pro" | "enterprise" || "free";
+        
         form.reset({
           fullName: data.full_name || "",
-          subscriptionTier: data.subscription_tier || "free",
+          subscriptionTier: subscriptionTier,
         });
       } catch (error) {
         console.error("Error fetching user data:", error);
