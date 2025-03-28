@@ -5,11 +5,31 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { analyzeText } from '@/utils/textAnalysis';
+import { Slider } from "@/components/ui/slider";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Info, RotateCw } from "lucide-react";
+import { analyzeText, humanizeText } from '@/utils/textAnalysis';
+import { TextDisplay } from '@/components/TextDisplay';
+import { ReadabilityMetrics } from '@/components/ReadabilityMetrics';
+import { StyleAnalysis } from '@/components/StyleAnalysis';
 
 const TextAnalyzer = () => {
   const [inputText, setInputText] = useState('');
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [humanizationStyle, setHumanizationStyle] = useState('casual');
+  const [humanizationIntensity, setHumanizationIntensity] = useState(50);
+  const [isHumanizing, setIsHumanizing] = useState(false);
   const [analysisResults, setAnalysisResults] = useState<null | {
     aiProbability: number;
     humanizedText: string;
@@ -18,6 +38,12 @@ const TextAnalyzer = () => {
       score: number;
       description: string;
     }[];
+    metrics?: {
+      wordCount: number;
+      sentenceCount: number;
+      avgWordLength: number;
+      wordDiversity: number;
+    };
   }>(null);
 
   const handleAnalyzeClick = async () => {
@@ -36,6 +62,26 @@ const TextAnalyzer = () => {
     }
   };
 
+  const handleHumanizeClick = async () => {
+    if (!inputText.trim()) return;
+    
+    setIsHumanizing(true);
+    
+    try {
+      const humanized = await humanizeText(inputText, humanizationStyle, humanizationIntensity);
+      if (analysisResults) {
+        setAnalysisResults({
+          ...analysisResults,
+          humanizedText: humanized
+        });
+      }
+    } catch (error) {
+      console.error('Humanization error:', error);
+    } finally {
+      setIsHumanizing(false);
+    }
+  };
+
   const getScoreColor = (score: number) => {
     if (score >= 80) return 'text-red-500';
     if (score >= 50) return 'text-amber-500';
@@ -46,6 +92,18 @@ const TextAnalyzer = () => {
     if (score >= 80) return 'bg-red-500';
     if (score >= 50) return 'bg-amber-500';
     return 'bg-green-500';
+  };
+
+  const getConfidenceLabel = (score: number) => {
+    if (score >= 80) return 'High AI Confidence';
+    if (score >= 50) return 'Medium AI Confidence';
+    return 'Low AI Confidence';
+  };
+
+  const getConfidenceDescription = (score: number) => {
+    if (score >= 80) return 'This text has a high probability of being AI-generated. Multiple indicators point to non-human authorship.';
+    if (score >= 50) return 'This text has some characteristics of AI generation, but also contains human-like elements.';
+    return 'This text is likely human-written or has been extensively edited by a human.';
   };
 
   return (
@@ -76,7 +134,12 @@ const TextAnalyzer = () => {
                 disabled={!inputText.trim() || isAnalyzing}
                 className="gradient-bg"
               >
-                {isAnalyzing ? "Analyzing..." : "Analyze Text"}
+                {isAnalyzing ? (
+                  <>
+                    <RotateCw className="mr-2 h-4 w-4 animate-spin" />
+                    Analyzing...
+                  </>
+                ) : "Analyze Text"}
               </Button>
             </div>
           </div>
@@ -123,9 +186,27 @@ const TextAnalyzer = () => {
                 </CardHeader>
                 <CardContent className="p-6 space-y-6">
                   <div className="space-y-2">
-                    <div className="flex justify-between text-sm">
+                    <div className="flex justify-between text-sm items-center">
                       <span>Human-Written</span>
-                      <span>AI-Generated</span>
+                      <div className="flex items-center">
+                        <span>AI-Generated</span>
+                        <Popover>
+                          <PopoverTrigger asChild>
+                            <Button variant="ghost" size="sm" className="h-6 w-6 p-0 ml-1">
+                              <Info className="h-4 w-4" />
+                              <span className="sr-only">Info</span>
+                            </Button>
+                          </PopoverTrigger>
+                          <PopoverContent className="w-80">
+                            <div className="space-y-2">
+                              <h4 className="font-medium">{getConfidenceLabel(analysisResults.aiProbability)}</h4>
+                              <p className="text-sm text-muted-foreground">
+                                {getConfidenceDescription(analysisResults.aiProbability)}
+                              </p>
+                            </div>
+                          </PopoverContent>
+                        </Popover>
+                      </div>
                     </div>
                     <Progress 
                       value={analysisResults.aiProbability} 
@@ -134,12 +215,15 @@ const TextAnalyzer = () => {
                     />
                   </div>
 
-                  <Tabs defaultValue="signals" className="w-full">
-                    <TabsList className="grid grid-cols-2">
-                      <TabsTrigger value="signals">Detection Signals</TabsTrigger>
-                      <TabsTrigger value="humanized">Humanized Text</TabsTrigger>
+                  <Tabs defaultValue="detection" className="w-full">
+                    <TabsList className="grid grid-cols-4">
+                      <TabsTrigger value="detection">Detection</TabsTrigger>
+                      <TabsTrigger value="humanize">Humanize</TabsTrigger>
+                      <TabsTrigger value="readability">Readability</TabsTrigger>
+                      <TabsTrigger value="style">Style</TabsTrigger>
                     </TabsList>
-                    <TabsContent value="signals" className="pt-4">
+                    
+                    <TabsContent value="detection" className="pt-4">
                       <div className="space-y-4">
                         {analysisResults.detectionSignals.map((signal, index) => (
                           <div key={index} className="space-y-1">
@@ -157,11 +241,86 @@ const TextAnalyzer = () => {
                         ))}
                       </div>
                     </TabsContent>
-                    <TabsContent value="humanized" className="pt-4">
-                      <div className="p-3 bg-gray-50 rounded-md text-sm max-h-[300px] overflow-y-auto">
-                        {analysisResults.humanizedText}
+                    
+                    <TabsContent value="humanize" className="pt-4">
+                      <div className="space-y-4">
+                        <div className="space-y-2">
+                          <label className="text-sm font-medium">Humanization Style</label>
+                          <Select
+                            value={humanizationStyle}
+                            onValueChange={setHumanizationStyle}
+                          >
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select style" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="casual">Casual</SelectItem>
+                              <SelectItem value="professional">Professional</SelectItem>
+                              <SelectItem value="academic">Academic</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        
+                        <div className="space-y-2">
+                          <div className="flex justify-between">
+                            <label className="text-sm font-medium">Intensity</label>
+                            <span className="text-sm text-gray-500">{humanizationIntensity}%</span>
+                          </div>
+                          <Slider
+                            value={[humanizationIntensity]}
+                            min={10}
+                            max={100}
+                            step={10}
+                            onValueChange={(value) => setHumanizationIntensity(value[0])}
+                            className="py-2"
+                          />
+                          <div className="flex justify-between text-xs text-gray-500">
+                            <span>Subtle</span>
+                            <span>Comprehensive</span>
+                          </div>
+                        </div>
+                        
+                        <Button 
+                          onClick={handleHumanizeClick} 
+                          disabled={isHumanizing} 
+                          className="w-full gradient-bg"
+                        >
+                          {isHumanizing ? (
+                            <>
+                              <RotateCw className="mr-2 h-4 w-4 animate-spin" />
+                              Humanizing...
+                            </>
+                          ) : "Apply Humanization"}
+                        </Button>
+                        
+                        <div className="grid grid-cols-2 gap-2 pt-2">
+                          <div className="space-y-1">
+                            <h4 className="text-sm font-medium">Original</h4>
+                            <div className="p-2 bg-gray-50 rounded-md text-sm h-24 overflow-y-auto border border-gray-200">
+                              <TextDisplay text={inputText} highlightAI={true} aiProbability={analysisResults.aiProbability} />
+                            </div>
+                          </div>
+                          <div className="space-y-1">
+                            <h4 className="text-sm font-medium">Humanized</h4>
+                            <div className="p-2 bg-gray-50 rounded-md text-sm h-24 overflow-y-auto border border-gray-200">
+                              {analysisResults.humanizedText}
+                            </div>
+                          </div>
+                        </div>
+                        <Button variant="outline" size="sm" className="w-full">
+                          Copy Humanized Text
+                        </Button>
                       </div>
-                      <Button className="w-full mt-4">Copy Humanized Text</Button>
+                    </TabsContent>
+                    
+                    <TabsContent value="readability" className="pt-4">
+                      {analysisResults.metrics && (
+                        <ReadabilityMetrics metrics={analysisResults.metrics} />
+                      )}
+                    </TabsContent>
+                    
+                    <TabsContent value="style" className="pt-4">
+                      <StyleAnalysis text={inputText} />
                     </TabsContent>
                   </Tabs>
                 </CardContent>
