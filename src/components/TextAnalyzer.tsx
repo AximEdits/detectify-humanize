@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -24,7 +23,7 @@ import {
   AlertTriangle,
   CheckCircle2
 } from "lucide-react";
-import { analyzeText, humanizeText } from '@/utils/textAnalysis';
+import { analyzeText, humanizeText, getParagraphsWithScores } from '@/utils/textAnalysis';
 import { TextDisplay } from '@/components/TextDisplay';
 import { ReadabilityMetrics } from '@/components/ReadabilityMetrics';
 import { StyleAnalysis } from '@/components/StyleAnalysis';
@@ -34,6 +33,7 @@ import { useMutation } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
 
 const TextAnalyzer = () => {
   const [inputText, setInputText] = useState('');
@@ -41,6 +41,11 @@ const TextAnalyzer = () => {
   const [humanizationStyle, setHumanizationStyle] = useState('casual');
   const [humanizationIntensity, setHumanizationIntensity] = useState(50);
   const [isHumanizing, setIsHumanizing] = useState(false);
+  const [preserveVoice, setPreserveVoice] = useState(true);
+  const [targetHighDetection, setTargetHighDetection] = useState(false);
+  const [paragraphs, setParagraphs] = useState<string[]>([]);
+  const [paragraphScores, setParagraphScores] = useState<number[]>([]);
+  const [selectedParagraphs, setSelectedParagraphs] = useState<number[]>([]);
   const [analysisResults, setAnalysisResults] = useState<null | {
     aiProbability: number;
     humanizedText: string;
@@ -109,6 +114,11 @@ const TextAnalyzer = () => {
     try {
       const results = await analyzeText(inputText);
       setAnalysisResults(results);
+      
+      const { paragraphs: textParagraphs, scores, highestDetectionParagraphs } = getParagraphsWithScores(inputText);
+      setParagraphs(textParagraphs);
+      setParagraphScores(scores);
+      setSelectedParagraphs(highestDetectionParagraphs);
     } catch (error) {
       console.error('Analysis error:', error);
       toast({
@@ -127,7 +137,16 @@ const TextAnalyzer = () => {
     setIsHumanizing(true);
     
     try {
-      const humanized = await humanizeText(inputText, humanizationStyle, humanizationIntensity);
+      const options = {
+        style: humanizationStyle,
+        intensity: humanizationIntensity,
+        preserveVoice,
+        targetHighDetection,
+        paragraphSelections: targetHighDetection ? undefined : selectedParagraphs.length > 0 ? selectedParagraphs : undefined
+      };
+      
+      const humanized = await humanizeText(inputText, options);
+      
       if (analysisResults) {
         setAnalysisResults({
           ...analysisResults,
@@ -186,6 +205,72 @@ const TextAnalyzer = () => {
       <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${color}`}>
         {label} confidence ({Math.round(confidence)}%)
       </span>
+    );
+  };
+
+  const renderParagraphSelection = () => {
+    if (paragraphs.length <= 1) return null;
+    
+    return (
+      <div className="space-y-2 mt-4 border-t pt-4">
+        <div className="flex justify-between items-center">
+          <h4 className="text-sm font-medium">Paragraph Selection</h4>
+          <div className="flex items-center gap-1">
+            <Checkbox 
+              id="target-high-detection"
+              checked={targetHighDetection}
+              onCheckedChange={(checked) => {
+                setTargetHighDetection(checked === true);
+              }}
+            />
+            <label 
+              htmlFor="target-high-detection" 
+              className="text-sm cursor-pointer"
+            >
+              Auto-target high AI sections
+            </label>
+          </div>
+        </div>
+        
+        {!targetHighDetection && (
+          <div className="space-y-2 max-h-40 overflow-y-auto pr-2">
+            {paragraphs.map((paragraph, index) => (
+              <div key={index} className="flex items-start gap-2">
+                <Checkbox 
+                  id={`paragraph-${index}`}
+                  checked={selectedParagraphs.includes(index)}
+                  onCheckedChange={(checked) => {
+                    if (checked) {
+                      setSelectedParagraphs([...selectedParagraphs, index]);
+                    } else {
+                      setSelectedParagraphs(selectedParagraphs.filter(i => i !== index));
+                    }
+                  }}
+                  className="mt-1"
+                />
+                <div>
+                  <label 
+                    htmlFor={`paragraph-${index}`} 
+                    className="text-xs line-clamp-1 cursor-pointer"
+                  >
+                    {paragraph.substring(0, 40)}...
+                  </label>
+                  <div className="flex items-center gap-1 mt-1">
+                    <Progress 
+                      value={paragraphScores[index]} 
+                      className="h-1 w-16 rounded-full bg-gray-200"
+                      indicatorClassName={`rounded-full ${getProgressColor(paragraphScores[index])}`}
+                    />
+                    <span className={`text-xs ${getScoreColor(paragraphScores[index])}`}>
+                      {Math.round(paragraphScores[index])}% AI
+                    </span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
     );
   };
 
@@ -378,9 +463,10 @@ const TextAnalyzer = () => {
                               <SelectValue placeholder="Select style" />
                             </SelectTrigger>
                             <SelectContent>
-                              <SelectItem value="casual">Casual</SelectItem>
-                              <SelectItem value="professional">Professional</SelectItem>
-                              <SelectItem value="academic">Academic</SelectItem>
+                              <SelectItem value="casual">Casual Conversation</SelectItem>
+                              <SelectItem value="professional">Professional Business</SelectItem>
+                              <SelectItem value="academic">Academic/Scholarly</SelectItem>
+                              <SelectItem value="creative">Creative Writing</SelectItem>
                             </SelectContent>
                           </Select>
                         </div>
@@ -403,6 +489,22 @@ const TextAnalyzer = () => {
                             <span>Comprehensive</span>
                           </div>
                         </div>
+                        
+                        <div className="flex items-center space-x-2">
+                          <Checkbox 
+                            id="preserve-voice"
+                            checked={preserveVoice}
+                            onCheckedChange={(checked) => setPreserveVoice(checked === true)}
+                          />
+                          <label
+                            htmlFor="preserve-voice"
+                            className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                          >
+                            Preserve author's voice
+                          </label>
+                        </div>
+                        
+                        {renderParagraphSelection()}
                         
                         <Button 
                           onClick={handleHumanizeClick} 
@@ -431,7 +533,15 @@ const TextAnalyzer = () => {
                             </div>
                           </div>
                         </div>
-                        <Button variant="outline" size="sm" className="w-full">
+                        <Button variant="outline" size="sm" className="w-full"
+                          onClick={() => {
+                            navigator.clipboard.writeText(analysisResults.humanizedText);
+                            toast({
+                              title: "Copied to clipboard",
+                              description: "Humanized text has been copied to your clipboard."
+                            });
+                          }}
+                        >
                           Copy Humanized Text
                         </Button>
                       </div>
@@ -457,7 +567,6 @@ const TextAnalyzer = () => {
   );
 };
 
-// Helper component for the info icon
 const InfoIcon = ({ className }: { className?: string }) => {
   return (
     <svg
